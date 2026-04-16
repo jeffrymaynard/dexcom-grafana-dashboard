@@ -1,0 +1,33 @@
+[Unit]
+Description=Dexcom Share API Collector Service
+Documentation=https://github.com/your-username/dexcom-grafana-dashboard
+After=network-online.target influxdb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dexcom
+Group=dexcom
+
+# Environment file containing credentials and configuration
+EnvironmentFile=/etc/default/dexcom-collector
+
+# Run the collector script
+ExecStart=/usr/bin/python3 /opt/dexcom-collector/collector.py
+
+# Restart behavior
+Restart=on-failure
+RestartSec=30
+
+# Security hardening
+PrivateTmp=yes
+NoNewPrivileges=yes
+StandardOutput=journal
+StandardError=journal
+
+# Resource limits
+MemoryLimit=256M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target
